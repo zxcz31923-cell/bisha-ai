@@ -29,7 +29,7 @@ def set_bisha_slideshow(interval_seconds=300, fade_seconds=6):
     n = len(valid_images)
     if n == 1:
         mime, encoded = valid_images[0]
-        slides_html = f'<div class="bisha-bg-static" style="background-image: linear-gradient(rgba(0,0,0,0.50), rgba(0,0,0,0.50)), url(\'data:image/{mime};base64,{encoded}\');"></div>'
+        slides_html = f'<div class="bisha-bg-static" style="background-image: linear-gradient(rgba(0,0,0,0.58), rgba(0,0,0,0.58)), url(\'data:image/{mime};base64,{encoded}\');"></div>'
         animation_css = ".bisha-bg-static { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: 0; pointer-events: none; }"
     else:
         total_duration = n * interval_seconds
@@ -42,7 +42,7 @@ def set_bisha_slideshow(interval_seconds=300, fade_seconds=6):
             delay = (i * interval_seconds) - fade_seconds
             slides_html += (
                 f'<div class="bisha-bg-slide" '
-                f'style="background-image: linear-gradient(rgba(0,0,0,0.50), rgba(0,0,0,0.50)), '
+                f'style="background-image: linear-gradient(rgba(0,0,0,0.58), rgba(0,0,0,0.58)), '
                 f'url(\'data:image/{mime};base64,{encoded}\'); animation-delay: {delay}s;"></div>\n'
             )
 
@@ -86,18 +86,30 @@ z-index: 2;
 direction: rtl;
 text-align: right;
 }}
-h1, [data-testid="stCaptionContainer"] {{
+h1, [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {{
 color: #ffffff !important;
-text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95) !important;
 }}
 [data-testid="stChatMessage"] {{
-background-color: rgba(255, 255, 255, 0.92);
-border-radius: 14px;
-padding: 12px;
-box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+background-color: rgba(255, 255, 255, 0.95) !important;
+border-radius: 16px !important;
+padding: 14px 18px !important;
+box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+margin-bottom: 12px !important;
 }}
-[data-testid="stChatMessage"] p, [data-testid="stChatMessage"] li {{
-color: #111827 !important;
+[data-testid="stChatMessage"] *, [data-testid="stChatMessageContent"] * {{
+color: #0f172a !important;
+}}
+[data-testid="stChatInput"] > div {{
+background-color: #ffffff !important;
+border-radius: 14px !important;
+border: 1px solid #cbd5e1 !important;
+}}
+[data-testid="stChatInput"] textarea {{
+color: #0f172a !important;
+}}
+[data-testid="stChatInput"] textarea::placeholder {{
+color: #64748b !important;
 }}
 </style>
 """
