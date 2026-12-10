@@ -23,27 +23,14 @@ def set_bisha_slideshow(interval_seconds=300, fade_seconds=6):
             valid_images.append((mime, encoded))
 
     if not valid_images:
-        st.markdown("""
-        <style>
-            .stApp, .stChatMessage, .stChatInput { direction: rtl; text-align: right; }
-        </style>
-        """, unsafe_allow_html=True)
+        st.markdown("<style>.stApp, .stChatMessage, .stChatInput { direction: rtl; text-align: right; }</style>", unsafe_allow_html=True)
         return
 
     n = len(valid_images)
     if n == 1:
         mime, encoded = valid_images[0]
         slides_html = f'<div class="bisha-bg-static" style="background-image: linear-gradient(rgba(0,0,0,0.50), rgba(0,0,0,0.50)), url(\'data:image/{mime};base64,{encoded}\');"></div>'
-        animation_css = """
-        .bisha-bg-static {
-            position: fixed;
-            inset: 0;
-            background-size: cover;
-            background-position: center;
-            z-index: 0;
-            pointer-events: none;
-        }
-        """
+        animation_css = ".bisha-bg-static { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: 0; pointer-events: none; }"
     else:
         total_duration = n * interval_seconds
         fade_pct = (fade_seconds / total_duration) * 100
@@ -60,63 +47,62 @@ def set_bisha_slideshow(interval_seconds=300, fade_seconds=6):
             )
 
         animation_css = f"""
-        @keyframes bishaSlowMotion {{
-            0% {{ opacity: 0; transform: scale(1.0); }}
-            {fade_pct:.3f}% {{ opacity: 1; transform: scale(1.005); }}
-            {hold_end_pct:.3f}% {{ opacity: 1; transform: scale(1.05); }}
-            {fade_out_end_pct:.3f}% {{ opacity: 0; transform: scale(1.055); }}
-            100% {{ opacity: 0; transform: scale(1.0); }}
-        }}
-        .bisha-bg-slide {{
-            position: fixed;
-            inset: 0;
-            background-size: cover;
-            background-position: center;
-            opacity: 0;
-            z-index: 0;
-            pointer-events: none;
-            will-change: opacity, transform;
-            animation: bishaSlowMotion {total_duration}s infinite ease-in-out;
-        }}
-        """
+@keyframes bishaSlowMotion {{
+0% {{ opacity: 0; transform: scale(1.0); }}
+{fade_pct:.3f}% {{ opacity: 1; transform: scale(1.005); }}
+{hold_end_pct:.3f}% {{ opacity: 1; transform: scale(1.05); }}
+{fade_out_end_pct:.3f}% {{ opacity: 0; transform: scale(1.055); }}
+100% {{ opacity: 0; transform: scale(1.0); }}
+}}
+.bisha-bg-slide {{
+position: fixed;
+inset: 0;
+background-size: cover;
+background-position: center;
+opacity: 0;
+z-index: 0;
+pointer-events: none;
+will-change: opacity, transform;
+animation: bishaSlowMotion {total_duration}s infinite ease-in-out;
+}}
+"""
 
-    st.markdown(
-        f"""
-        {slides_html}
-        <style>
-        [data-testid="stAppViewContainer"] {{
-            background-color: #0b1116;
-        }}
-        [data-testid="stMain"], [data-testid="stHeader"], [data-testid="stBottom"], [data-testid="stBottom"] > div {{
-            position: relative;
-            z-index: 1;
-            background: transparent !important;
-        }}
-        [data-testid="stSidebar"] {{
-            z-index: 2;
-        }}
-        {animation_css}
-        .stApp, .stChatMessage, .stChatInput {{
-            direction: rtl;
-            text-align: right;
-        }}
-        h1, [data-testid="stCaptionContainer"] {{
-            color: #ffffff !important;
-            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
-        }}
-        [data-testid="stChatMessage"] {{
-            background-color: rgba(255, 255, 255, 0.92);
-            border-radius: 14px;
-            padding: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-        }}
-        [data-testid="stChatMessage"] p, [data-testid="stChatMessage"] li {{
-            color: #111827 !important;
-        }}
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
+    raw_html = f"""
+{slides_html}
+<style>
+.stApp, [data-testid="stAppViewContainer"] {{
+background-color: #0b1116;
+}}
+[data-testid="stMain"], [data-testid="stHeader"], [data-testid="stBottom"], [data-testid="stBottom"] > div {{
+position: relative;
+z-index: 1;
+background: transparent !important;
+}}
+[data-testid="stSidebar"] {{
+z-index: 2;
+}}
+{animation_css}
+.stApp, .stChatMessage, .stChatInput {{
+direction: rtl;
+text-align: right;
+}}
+h1, [data-testid="stCaptionContainer"] {{
+color: #ffffff !important;
+text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}}
+[data-testid="stChatMessage"] {{
+background-color: rgba(255, 255, 255, 0.92);
+border-radius: 14px;
+padding: 12px;
+box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}}
+[data-testid="stChatMessage"] p, [data-testid="stChatMessage"] li {{
+color: #111827 !important;
+}}
+</style>
+"""
+    clean_html = "\n".join(line.strip() for line in raw_html.splitlines() if line.strip())
+    st.markdown(clean_html, unsafe_allow_html=True)
 
 set_bisha_slideshow(interval_seconds=300, fade_seconds=6)
 
