@@ -55,7 +55,7 @@ if prompt := st.chat_input("اكتب سؤالك عن بيشة هنا..."):
         with st.chat_message("assistant"):
             with st.spinner("جاري البحث في ذاكرة بيشة..."):
                 response = client.models.generate_content(
-                 , '' model="gemini-3.5-flash-lite
+                 model="gemini-3.5-flash-lite",
                     contents=prompt,
                     config=types.GenerateContentConfig(
                         system_instruction=system_rules,
