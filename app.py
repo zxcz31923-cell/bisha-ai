@@ -1,7 +1,10 @@
 import base64
 import glob
+import hashlib
+import io
 import os
 import streamlit as st
+from gtts import gTTS
 from google import genai
 from google.genai import types
 
@@ -94,7 +97,7 @@ h1, [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {{
 color: #ffffff !important;
 text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95) !important;
 }}
-[data-testid="stChatMessage"] {{
+[data-testid="stChatMessage"], [data-testid="stAudioInput"] {{
 position: relative !important;
 z-index: 5 !important;
 background-color: rgba(255, 255, 255, 0.96) !important;
@@ -104,7 +107,7 @@ padding: 14px 18px !important;
 box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4) !important;
 margin-bottom: 12px !important;
 }}
-[data-testid="stChatMessage"] *, [data-testid="stChatMessageContent"] * {{
+[data-testid="stChatMessage"] *, [data-testid="stChatMessageContent"] *, [data-testid="stAudioInput"] * {{
 color: #0f172a !important;
 }}
 [data-testid="stChatInput"] > div {{
@@ -123,10 +126,21 @@ color: #64748b !important;
     clean_html = "\n".join(line.strip() for line in raw_html.splitlines() if line.strip())
     st.markdown(clean_html, unsafe_allow_html=True)
 
+def text_to_speech_bytes(text):
+    try:
+        clean_text = text.replace("*", "").replace("#", "").replace("-", " ")
+        tts = gTTS(text=clean_text, lang="ar")
+        fp = io.BytesIO()
+        tts.write_to_fp(fp)
+        fp.seek(0)
+        return fp.read()
+    except Exception:
+        return None
+
 set_bisha_slideshow(interval_seconds=300, fade_seconds=6)
 
 st.title("🌴 مساعد بيشة الذكي")
-st.caption("بوابتك الذكية للتعرف على تاريخ وحاضر ومعالم محافظة بيشة")
+st.caption("بوابتك الذكية للتعرف على تاريخ وحاضر ومعالم محافظة بيشة — بالصوت والكتابة")
 
 client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
 
@@ -146,14 +160,60 @@ system_rules = f"""
 
 if "messages" not in st.session_state:
     st.session_state.messages = [
-        {"role": "assistant", "content": "أهلاً بك! اسألني عن تاريخ بيشة، سد الملك فهد، التمور، أو معالمها."}
+        {"role": "assistant", "content": "أهلاً بك! اضغط على أيقونة الميكروفون للتحدث بصوتك، أو اكتب سؤالك عن بيشة في الأسفل."}
     ]
+if "last_audio_hash" not in st.session_state:
+    st.session_state.last_audio_hash = None
+if "play_latest_audio" not in st.session_state:
+    st.session_state.play_latest_audio = False
 
-for msg in st.session_state.messages:
+for i, msg in enumerate(st.session_state.messages):
     with st.chat_message(msg["role"]):
+        if "user_audio" in msg and msg["user_audio"]:
+            st.audio(msg["user_audio"], format="audio/wav")
         st.markdown(msg["content"])
+        if "reply_audio" in msg and msg["reply_audio"]:
+            is_latest = (i == len(st.session_state.messages) - 1) and st.session_state.play_latest_audio
+            st.audio(msg["reply_audio"], format="audio/mp3", autoplay=is_latest)
+            if is_latest:
+                st.session_state.play_latest_audio = False
 
-if prompt := st.chat_input("اكتب سؤالك عن بيشة هنا..."):
+# زر التحدث الصوتي بالميكروفون
+audio_value = st.audio_input("🎙️ اضغط على الميكروفون وتحدث بسؤالك عن بيشة:")
+
+if audio_value is not None:
+    audio_bytes = audio_value.getvalue()
+    audio_hash = hashlib.md5(audio_bytes).hexdigest()
+    if audio_hash != st.session_state.last_audio_hash:
+        st.session_state.last_audio_hash = audio_hash
+        st.session_state.messages.append({
+            "role": "user",
+            "content": "🎙️ سؤال صوتي",
+            "user_audio": audio_bytes
+        })
+        with st.spinner("جاري الاستماع والبحث في ذاكرة بيشة..."):
+            response = client.models.generate_content(
+                model="gemini-3.5-flash-lite",
+                contents=[
+                    types.Part.from_bytes(data=audio_bytes, mime_type="audio/wav"),
+                    "استمع إلى سؤال المستخدم الصوتي باللغة العربية وأجب عنه بدقة ووضوح وفق قاعدة المعلومات."
+                ],
+                config=types.GenerateContentConfig(
+                    system_instruction=system_rules,
+                    temperature=0.2,
+                ),
+            )
+            reply_audio = text_to_speech_bytes(response.text)
+            st.session_state.messages.append({
+                "role": "assistant",
+                "content": response.text,
+                "reply_audio": reply_audio
+            })
+            st.session_state.play_latest_audio = True
+            st.rerun()
+
+# مربع الكتابة النصية كخيار إضافي
+if prompt := st.chat_input("أو اكتب سؤالك عن بيشة هنا..."):
     if len(prompt) > 500:
         st.warning("السؤال طويل جداً، يرجى اختصاره في أقل من 500 حرف.")
     else:
@@ -171,5 +231,12 @@ if prompt := st.chat_input("اكتب سؤالك عن بيشة هنا..."):
                         temperature=0.2,
                     ),
                 )
+                reply_audio = text_to_speech_bytes(response.text)
                 st.markdown(response.text)
-                st.session_state.messages.append({"role": "assistant", "content": response.text})
+                if reply_audio:
+                    st.audio(reply_audio, format="audio/mp3", autoplay=True)
+                st.session_state.messages.append({
+                    "role": "assistant",
+                    "content": response.text,
+                    "reply_audio": reply_audio
+                })
