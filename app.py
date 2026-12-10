@@ -29,8 +29,8 @@ def set_bisha_slideshow(interval_seconds=300, fade_seconds=6):
     n = len(valid_images)
     if n == 1:
         mime, encoded = valid_images[0]
-        slides_html = f'<div class="bisha-bg-static" style="background-image: linear-gradient(rgba(0,0,0,0.58), rgba(0,0,0,0.58)), url(\'data:image/{mime};base64,{encoded}\');"></div>'
-        animation_css = ".bisha-bg-static { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: 0; pointer-events: none; }"
+        slides_html = f'<div class="bisha-bg-static" style="background-image: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url(\'data:image/{mime};base64,{encoded}\');"></div>'
+        animation_css = ".bisha-bg-static { position: fixed; inset: 0; background-size: cover; background-position: center; z-index: 0 !important; pointer-events: none; }"
     else:
         total_duration = n * interval_seconds
         fade_pct = (fade_seconds / total_duration) * 100
@@ -42,7 +42,7 @@ def set_bisha_slideshow(interval_seconds=300, fade_seconds=6):
             delay = (i * interval_seconds) - fade_seconds
             slides_html += (
                 f'<div class="bisha-bg-slide" '
-                f'style="background-image: linear-gradient(rgba(0,0,0,0.58), rgba(0,0,0,0.58)), '
+                f'style="background-image: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), '
                 f'url(\'data:image/{mime};base64,{encoded}\'); animation-delay: {delay}s;"></div>\n'
             )
 
@@ -60,7 +60,7 @@ inset: 0;
 background-size: cover;
 background-position: center;
 opacity: 0;
-z-index: 0;
+z-index: 0 !important;
 pointer-events: none;
 will-change: opacity, transform;
 animation: bishaSlowMotion {total_duration}s infinite ease-in-out;
@@ -71,15 +71,19 @@ animation: bishaSlowMotion {total_duration}s infinite ease-in-out;
 {slides_html}
 <style>
 .stApp, [data-testid="stAppViewContainer"] {{
-background-color: #0b1116;
+background-color: #0b1116 !important;
 }}
 [data-testid="stMain"], [data-testid="stHeader"], [data-testid="stBottom"], [data-testid="stBottom"] > div {{
-position: relative;
-z-index: 1;
+position: relative !important;
+z-index: 2 !important;
 background: transparent !important;
 }}
+[data-testid="stElementContainer"] {{
+position: relative !important;
+z-index: 2 !important;
+}}
 [data-testid="stSidebar"] {{
-z-index: 2;
+z-index: 10 !important;
 }}
 {animation_css}
 .stApp, .stChatMessage, .stChatInput {{
@@ -91,10 +95,13 @@ color: #ffffff !important;
 text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95) !important;
 }}
 [data-testid="stChatMessage"] {{
-background-color: rgba(255, 255, 255, 0.95) !important;
+position: relative !important;
+z-index: 5 !important;
+background-color: rgba(255, 255, 255, 0.96) !important;
+border: 1px solid rgba(255, 255, 255, 0.9) !important;
 border-radius: 16px !important;
 padding: 14px 18px !important;
-box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4) !important;
 margin-bottom: 12px !important;
 }}
 [data-testid="stChatMessage"] *, [data-testid="stChatMessageContent"] * {{
