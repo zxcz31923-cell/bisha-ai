@@ -12,7 +12,7 @@ st.markdown("""
 st.title("🌴 مساعد بيشة الذكي")
 st.caption("بوابتك الذكية للتعرف على تاريخ وحاضر ومعالم محافظة بيشة")
 
-client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])(api_key=st.secrets["GEMINI_API_KEY"])
+client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
 
 with open("bisha_data.txt", "r", encoding="utf-8") as file:
     bisha_knowledge = file.read()
